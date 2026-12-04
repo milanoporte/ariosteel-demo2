@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقایسهٔ نسخه‌ها — آریو استیل کنترل</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<style>
+  @font-face{
+    font-family:Vazirmatn;
+    src:url(assets/fonts/Vazirmatn.woff2) format("woff2");
+    font-weight:100 900;font-display:swap;
+  }
+  :root{
+    --navy:#0b2a52;--red:#de2027;--line:#e1e7ef;--soft:#6b7a90;--bg:#eef2f7;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;display:flex;flex-direction:column;overflow:hidden;
+    background:var(--bg);color:var(--navy);
+    font-family:Vazirmatn,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  }
+  .top{
+    display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;
+    padding:11px 20px;background:#fff;border-bottom:1px solid var(--line);
+    position:relative;z-index:2;flex:none;
+  }
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14.5px}
+  .brand i{width:8px;height:8px;border-radius:50%;background:var(--red);display:block}
+  .brand small{font-weight:500;color:var(--soft);font-size:11px}
+  .tools{
+    margin-inline-start:auto;display:flex;align-items:center;gap:10px 16px;
+    flex-wrap:wrap;font-size:12px;
+  }
+  .hint{
+    display:inline-flex;align-items:center;gap:6px;color:var(--soft);
+    background:#f4f7fb;border:1px solid var(--line);border-radius:999px;
+    padding:5px 11px;font-size:11px;white-space:nowrap;
+  }
+  .hint b{color:var(--navy);font-weight:700}
+  .tools button{
+    border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:7px 13px;font:inherit;cursor:pointer;color:inherit;
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .tools button:hover{border-color:#c7d1de}
+  .tools button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .tools a{color:var(--red);text-decoration:none;font-weight:700;white-space:nowrap}
+  .tools a:hover{text-decoration:underline}
+
+  .grid{
+    flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;
+    gap:1px;background:var(--line);
+  }
+  .pane{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff;position:relative}
+  .pane__head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:8px 14px;border-bottom:1px solid var(--line);font-size:11.5px;
+    background:#fbfcfe;flex:none;
+  }
+  .pane__head b{font-size:12.5px}
+  .pane__head span{color:var(--soft)}
+  .frame{
+    flex:1;min-height:0;background:#fff;position:relative;overflow:hidden;
+    touch-action:none;cursor:grab;outline:none;
+  }
+  .frame.dragging{cursor:grabbing}
+  .scaler{position:absolute;top:0;right:0;transform-origin:top right;will-change:transform}
+  iframe{display:block;border:0;background:#fff;pointer-events:none}
+  .prog{
+    position:absolute;top:0;bottom:0;inset-inline-start:0;width:3px;
+    background:rgba(11,42,82,.06);pointer-events:none;z-index:3;
+  }
+  .prog i{display:block;width:100%;height:0;background:var(--red);opacity:.8;border-radius:3px;transition:height .08s linear}
+  .scrollc{
+    position:absolute;inset-inline-end:12px;bottom:12px;z-index:4;
+    display:flex;align-items:center;gap:6px;
+    background:rgba(11,42,82,.78);color:#fff;border-radius:999px;
+    padding:6px 11px;font-size:11px;opacity:0;transform:translateY(6px);
+    transition:opacity .2s,transform .2s;pointer-events:none;
+  }
+  .scrollc.show{opacity:1;transform:none}
+
+  /* mobile comparison mode: each site rendered at 390px wide */
+  body.mobile .grid{
+    grid-template-columns:1fr;gap:14px;padding:14px;
+    background:var(--bg);overflow:auto;
+  }
+  body.mobile .pane{
+    width:100%;max-width:390px;height:640px;margin:0 auto;flex:none;
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    box-shadow:0 14px 34px -22px rgba(11,42,82,.45);
+  }
+  body.mobile .pane__head{background:#f8fafc}
+  body.mobile .frame{height:calc(100% - 35px);flex:none}
+  body.mobile .scaler{position:static;width:100%!important;height:100%!important;transform:none!important}
+  body.mobile iframe{width:100%!important;height:100%!important}
+
+  @media(max-width:860px){
+    .grid{grid-template-columns:1fr}
+    .pane{min-height:70vh}
+    .top{padding:9px 14px;gap:8px 12px}
+    .tools{margin-inline-start:0;width:100%;gap:8px 12px;font-size:11.5px}
+    .tools button{padding:6px 11px;border-radius:8px}
+  }
+  @media(max-width:520px){
+    .brand{font-size:13.5px}
+    .brand small{display:none}
+    .tools{gap:6px 10px;font-size:11px}
+    .tools a{font-size:11px}
+    .hint{display:none}
+    body.mobile .grid{gap:12px;padding:12px}
+    body.mobile .pane{height:600px}
+    .pane__head{font-size:11px;padding:7px 12px}
+    .pane__head span{font-size:10.5px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <i></i>
+    <span>مقایسهٔ نسخه‌ها <small>— آریو استیل کنترل</small></span>
+  </div>
+  <div class="tools">
+    <span class="hint">اسکرول: <b>چرخ ماوس</b>، تاچ یا کلیدهای <b>↑ ↓</b> — هر دو ستون هم‌زمان</span>
+    <button type="button" id="mode">نمایش موبایل</button>
+    <a href="index.html" target="_blank" rel="noopener">نسخهٔ اصلی ↗</a>
+    <a href="index.html?flat=1" target="_blank" rel="noopener">Flat ↗</a>
+  </div>
+</header>
+
+<main class="grid" id="grid">
+  <section class="pane">
+    <div class="pane__head">
+      <b>نسخهٔ اصلی</b>
+      <span>با انیمیشن و افکت‌های اسکرول</span>
+    </div>
+    <div class="frame" id="fr1" tabindex="0">
+      <div class="scaler"><iframe id="f1" src="index.html" title="نسخهٔ اصلی" scrolling="no"></iframe></div>
+      <div class="prog"><i id="p1"></i></div>
+      <div class="scrollc" id="c1">↕ اسکرول کنید</div>
+    </div>
+  </section>
+  <section class="pane">
+    <div class="pane__head">
+      <b>نسخهٔ Flat</b>
+      <span>بدون انیمیشن — پایدار برای اسکرین‌شات</span>
+    </div>
+    <div class="frame" id="fr2" tabindex="0">
+      <div class="scaler"><iframe id="f2" src="index.html?flat=1" title="نسخهٔ Flat" scrolling="no"></iframe></div>
+      <div class="prog"><i id="p2"></i></div>
+      <div class="scrollc" id="c2">↕ اسکرول کنید</div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var REF_W = 1100;
+  var mode = document.getElementById("mode");
+  var frames = [document.getElementById("fr1"), document.getElementById("fr2")];
+  var iframes = [document.getElementById("f1"), document.getElementById("f2")];
+  var bars = [document.getElementById("p1"), document.getElementById("p2")];
+  var chips = [document.getElementById("c1"), document.getElementById("c2")];
+  var y = 0, maxY = 0, scale = 1, ready = 0;
+
+  function doc(i) {
+    try { return iframes[i].contentDocument; } catch (e) { return null; }
+  }
+  function win(i) {
+    try { return iframes[i].contentWindow; } catch (e) { return null; }
+  }
+
+  function fit() {
+    var mobile = document.body.classList.contains("mobile");
+    for (var i = 0; i < 2; i++) {
+      var fr = frames[i], ifr = iframes[i], sc = fr.querySelector(".scaler");
+      if (mobile) {
+        sc.style.width = ""; sc.style.height = ""; sc.style.transform = "";
+        ifr.style.width = ""; ifr.style.height = "";
+        continue;
+      }
+      var s = fr.clientWidth / REF_W;
+      if (!s || s <= 0) continue;
+      scale = s;
+      sc.style.width = REF_W + "px";
+      sc.style.height = (fr.clientHeight / s) + "px";
+      sc.style.transform = "scale(" + s + ")";
+      ifr.style.width = REF_W + "px";
+      ifr.style.height = (fr.clientHeight / s) + "px";
+    }
+    measure();
+  }
+
+  function measure() {
+    var d = doc(0), w = win(0);
+    if (!d || !w) return;
+    var viewH = iframes[0].clientHeight;
+    if (document.body.classList.contains("mobile")) {
+      viewH = w.innerHeight || viewH;
+    }
+    maxY = Math.max(0, (d.documentElement.scrollHeight || 0) - viewH);
+    if (y > maxY) y = maxY;
+    apply();
+  }
+
+  function paint() {
+    var pct = maxY > 0 ? (y / maxY) * 100 : 0;
+    for (var i = 0; i < 2; i++) bars[i].style.height = pct.toFixed(2) + "%";
+  }
+
+  function apply() {
+    for (var i = 0; i < 2; i++) {
+      var w = win(i);
+      if (!w) continue;
+      try { w.scrollTo(0, y); } catch (e) {}
+    }
+    paint();
+  }
+
+  function go(v) {
+    y = Math.max(0, Math.min(maxY, v));
+    apply();
+  }
+
+  function bump(v) {
+    go(y + v);
+    flash();
+  }
+
+  var flashTimer = null;
+  function flash() {
+    chips[0].classList.add("show");
+    chips[1].classList.add("show");
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () {
+      chips[0].classList.remove("show");
+      chips[1].classList.remove("show");
+    }, 900);
+  }
+
+  function wheelPx(e) {
+    var d = e.deltaY;
+    if (e.deltaMode === 1) d *= 16;
+    else if (e.deltaMode === 2) d *= (frames[0].clientHeight || 800);
+    return d;
+  }
+
+  frames.forEach(function (fr) {
+    fr.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      bump(wheelPx(e) * 1.15);
+    }, { passive: false });
+
+    var touchY = null;
+    fr.addEventListener("touchstart", function (e) {
+      if (e.touches.length) touchY = e.touches[0].clientY;
+    }, { passive: true });
+    fr.addEventListener("touchmove", function (e) {
+      if (touchY === null || !e.touches.length) return;
+      e.preventDefault();
+      var dy = touchY - e.touches[0].clientY;
+      touchY = e.touches[0].clientY;
+      bump(dy * 1.6);
+    }, { passive: false });
+    fr.addEventListener("touchend", function () { touchY = null; }, { passive: true });
+
+    var dragging = false, lastY = 0;
+    fr.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      dragging = true; lastY = e.clientY;
+      fr.classList.add("dragging");
+      fr.setPointerCapture(e.pointerId);
+    });
+    fr.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      bump((lastY - e.clientY) * 2.2);
+      lastY = e.clientY;
+    });
+    function stop() { dragging = false; fr.classList.remove("dragging"); }
+    fr.addEventListener("pointerup", stop);
+    fr.addEventListener("pointercancel", stop);
+  });
+
+  window.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    var page = frames[0].clientHeight * 0.9;
+    var map = {
+      ArrowDown: 80, ArrowUp: -80, PageDown: page, PageUp: -page,
+      " ": page, Home: -maxY, End: maxY
+    };
+    if (!(e.key in map)) return;
+    e.preventDefault();
+    bump(map[e.key]);
+  });
+
+  iframes.forEach(function (ifr, i) {
+    ifr.addEventListener("load", function () {
+      ready++;
+      setTimeout(function () { fit(); flash(); }, 60);
+    });
+  });
+
+  mode.addEventListener("click", function () {
+    var on = document.body.classList.toggle("mobile");
+    mode.classList.toggle("on", on);
+    mode.textContent = on ? "نمایش دسکتاپ" : "نمایش موبایل";
+    y = 0;
+    setTimeout(function () { fit(); go(0); }, 80);
+  });
+
+  if (window.matchMedia("(max-width: 860px)").matches) {
+    document.body.classList.add("mobile");
+    mode.classList.add("on");
+    mode.textContent = "نمایش دسکتاپ";
+  }
+
+  var rz = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(rz);
+    rz = setTimeout(fit, 120);
+  });
+  window.addEventListener("load", function () { setTimeout(fit, 120); });
+  setTimeout(fit, 150);
+  setTimeout(fit, 900);
+})();
+</script>
+
+</body>
+</html>
